@@ -1,0 +1,13 @@
+generated-sites/
+publish/
+*.log
+.DS_Store
+
+# .NET
+bin/
+obj/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/

@@ -1,0 +1,98 @@
+<main class="page">
+  <section class="hero-band">
+    <div>
+      <p class="eyebrow">Phase 1</p>
+      <h1>Static website generator</h1>
+      <p>Prompts and images become static HTML, CSS, and JavaScript hosted from the VM, with image assets loaded from Azure Blob Storage.</p>
+    </div>
+    <div class="admin-panel">
+      <label for="adminAccess">Admin access key</label>
+      <input id="adminAccess" name="adminAccess" type="password" [(ngModel)]="adminAccessKey" autocomplete="current-password">
+    </div>
+  </section>
+
+  <section class="workspace-grid" aria-label="Website generation workspace">
+    <form class="tool-panel" (ngSubmit)="generate()">
+      <div class="field">
+        <label for="prompt">Website prompt</label>
+        <textarea id="prompt" name="prompt" rows="9" maxlength="4000" [(ngModel)]="prompt" placeholder="A responsive website for a boutique architecture studio with warm materials, project gallery, and clear contact section"></textarea>
+        <div class="field-meta">{{ prompt.length }}/4000</div>
+      </div>
+
+      <div class="upload-zone">
+        <label for="images">Images</label>
+        <input id="images" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" multiple (change)="onFilesSelected($event)">
+
+        <div *ngIf="validationErrors.length > 0" class="error-list">
+          <p *ngFor="let error of validationErrors">{{ error }}</p>
+        </div>
+
+        <div *ngIf="selectedImages.length > 0" class="preview-grid">
+          <figure *ngFor="let image of selectedImages">
+            <img [src]="image.previewUrl" [alt]="image.file.name">
+            <figcaption>
+              <span>{{ image.file.name }}</span>
+              <small>{{ formatBytes(image.file.size) }}</small>
+            </figcaption>
+            <button type="button" class="ghost-button" (click)="removeImage(image)" aria-label="Remove selected image">Remove</button>
+          </figure>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert error">{{ errorMessage }}</div>
+      <button class="primary-button" type="submit" [disabled]="isBusy">{{ isBusy ? 'Generating' : 'Generate Website' }}</button>
+    </form>
+
+    <aside class="status-panel">
+      <div>
+        <p class="eyebrow">Status</p>
+        <h2>{{ status }}</h2>
+      </div>
+
+      <div *ngIf="generatedSite" class="result-block">
+        <label>Generated website URL</label>
+        <a [href]="generatedSite.publicUrl" target="_blank" rel="noopener">{{ generatedSite.publicUrl }}</a>
+      </div>
+
+      <div class="architecture-grid">
+        <div><span>Main app</span><strong>Angular SSR</strong></div>
+        <div><span>Backend</span><strong>.NET 8 API</strong></div>
+        <div><span>Database</span><strong>PostgreSQL</strong></div>
+        <div><span>Image storage</span><strong>Azure Blob Storage</strong></div>
+        <div><span>Hosting</span><strong>Azure Linux VM</strong></div>
+        <div><span>Web server</span><strong>Nginx</strong></div>
+        <div><span>Generated output</span><strong>Static HTML/CSS/JS on VM</strong></div>
+        <div><span>Uploaded images</span><strong>Azure Blob public URLs</strong></div>
+      </div>
+
+      <pre *ngIf="generatedSite?.architectureSummary">{{ generatedSite?.architectureSummary }}</pre>
+    </aside>
+  </section>
+
+  <section class="history-band">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">History</p>
+        <h2>Generated websites</h2>
+      </div>
+      <button class="ghost-button" type="button" (click)="loadHistory()">Refresh</button>
+    </div>
+
+    <div *ngIf="history.length === 0" class="empty-state">No generated websites yet.</div>
+
+    <div *ngIf="history.length > 0" class="history-list">
+      <article *ngFor="let site of history">
+        <div>
+          <h3>{{ site.title }}</h3>
+          <p>{{ site.prompt }}</p>
+          <small>{{ site.status }} · {{ site.images.length }} image(s) · {{ site.updatedAt | date:'medium' }}</small>
+        </div>
+        <div class="history-actions">
+          <a class="secondary-button" [href]="site.publicUrl" target="_blank" rel="noopener">Open</a>
+          <a class="secondary-button" routerLink="/edit" [queryParams]="{ siteId: site.id }">Edit</a>
+          <button class="ghost-button" type="button" (click)="archive(site)">Archive</button>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,81 @@
+<main class="page">
+  <section class="edit-hero">
+    <div>
+      <p class="eyebrow">Update</p>
+      <h1>Regenerate an existing static website</h1>
+      <p>The active URL stays the same while the previous files are backed up under the site versions folder.</p>
+    </div>
+    <div class="admin-panel">
+      <label for="adminAccess">Admin access key</label>
+      <input id="adminAccess" name="adminAccess" type="password" [(ngModel)]="adminAccessKey" autocomplete="current-password">
+    </div>
+  </section>
+
+  <section class="edit-grid">
+    <form class="tool-panel" (ngSubmit)="regenerate()">
+      <div class="field">
+        <label for="site">Generated website</label>
+        <select id="site" name="site" [(ngModel)]="selectedSiteId">
+          <option value="" disabled>Select a website</option>
+          <option *ngFor="let site of sites" [value]="site.id">{{ site.title }} · {{ site.slug }}</option>
+        </select>
+      </div>
+
+      <div *ngIf="selectedSite" class="selected-site">
+        <span>{{ selectedSite.status }}</span>
+        <a [href]="selectedSite.publicUrl" target="_blank" rel="noopener">{{ selectedSite.publicUrl }}</a>
+      </div>
+
+      <div class="field">
+        <label for="updateInstruction">Update instruction</label>
+        <textarea id="updateInstruction" name="updateInstruction" rows="7" maxlength="4000" [(ngModel)]="updateInstruction" placeholder="Refresh the visual direction, make the gallery more editorial, and emphasize booking a consultation"></textarea>
+        <div class="field-meta">{{ updateInstruction.length }}/4000</div>
+      </div>
+
+      <label class="check-row">
+        <input type="checkbox" name="keepExistingImages" [(ngModel)]="keepExistingImages">
+        <span>Keep existing images</span>
+      </label>
+
+      <div class="upload-zone">
+        <label for="additionalImages">Additional images</label>
+        <input id="additionalImages" type="file" accept=".jpg,.jpeg,.png,.webp,.gif,image/jpeg,image/png,image/webp,image/gif" multiple (change)="onFilesSelected($event)">
+
+        <div *ngIf="validationErrors.length > 0" class="error-list">
+          <p *ngFor="let error of validationErrors">{{ error }}</p>
+        </div>
+
+        <div *ngIf="selectedImages.length > 0" class="preview-grid">
+          <figure *ngFor="let image of selectedImages">
+            <img [src]="image.previewUrl" [alt]="image.file.name">
+            <figcaption>
+              <span>{{ image.file.name }}</span>
+              <small>{{ formatBytes(image.file.size) }}</small>
+            </figcaption>
+            <button type="button" class="ghost-button" (click)="removeImage(image)" aria-label="Remove selected image">Remove</button>
+          </figure>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert error">{{ errorMessage }}</div>
+      <button class="primary-button" type="submit" [disabled]="isBusy || sites.length === 0">{{ isBusy ? 'Regenerating' : 'Regenerate Website' }}</button>
+    </form>
+
+    <aside class="status-panel">
+      <p class="eyebrow">Status</p>
+      <h2>{{ status }}</h2>
+
+      <div *ngIf="updatedSite" class="result-block">
+        <label>Public URL</label>
+        <a [href]="updatedSite.publicUrl" target="_blank" rel="noopener">{{ updatedSite.publicUrl }}</a>
+      </div>
+
+      <div *ngIf="updatedSite" class="version-list">
+        <h3>Versions</h3>
+        <p *ngFor="let version of updatedSite.versions">v{{ version.versionNumber }} · {{ version.createdAt | date:'medium' }}</p>
+      </div>
+
+      <pre *ngIf="updatedSite?.architectureSummary">{{ updatedSite?.architectureSummary }}</pre>
+    </aside>
+  </section>
+</main>
